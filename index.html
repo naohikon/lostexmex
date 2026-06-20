@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>展示会ブースデザイナー | Exhibition Booth Designer</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- ===== サイドバー（操作パネル） ===== -->
+    <aside id="sidebar">
+      <header class="brand">
+        <h1>展示会ブースデザイナー</h1>
+        <p class="tagline">Exhibition Booth Designer</p>
+      </header>
+
+      <!-- ブースサイズ -->
+      <section class="panel" data-open="true">
+        <h2 class="panel__title">① ブースサイズ <span class="chev">▾</span></h2>
+        <div class="panel__body">
+          <p class="hint">数値を変更するとブースが自動で再構築されます。</p>
+          <label class="field">
+            <span>間口 W（横・m）</span>
+            <div class="row">
+              <input type="range" id="boothWidth" min="1" max="20" step="0.5" />
+              <input type="number" id="boothWidthNum" min="1" max="20" step="0.5" />
+            </div>
+          </label>
+          <label class="field">
+            <span>奥行 D（m）</span>
+            <div class="row">
+              <input type="range" id="boothDepth" min="1" max="20" step="0.5" />
+              <input type="number" id="boothDepthNum" min="1" max="20" step="0.5" />
+            </div>
+          </label>
+          <div class="presets">
+            <span class="presets__label">規格プリセット:</span>
+            <button class="chip" data-size="3,3">3×3</button>
+            <button class="chip" data-size="6,3">6×3</button>
+            <button class="chip" data-size="6,6">6×6</button>
+            <button class="chip" data-size="9,6">9×6</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 外周壁面 -->
+      <section class="panel" data-open="true">
+        <h2 class="panel__title">② 外周の壁面 <span class="chev">▾</span></h2>
+        <div class="panel__body">
+          <p class="hint">ブース外側のどの面に壁を立てるか指定します。</p>
+          <div class="wall-grid" id="wallGrid">
+            <label class="toggle"><input type="checkbox" data-wall="back"> 背面（奥）</label>
+            <label class="toggle"><input type="checkbox" data-wall="left"> 左側面</label>
+            <label class="toggle"><input type="checkbox" data-wall="right"> 右側面</label>
+            <label class="toggle"><input type="checkbox" data-wall="front"> 正面（通路側）</label>
+          </div>
+          <label class="field">
+            <span>壁の高さ H（m）</span>
+            <div class="row">
+              <input type="range" id="wallHeight" min="0.5" max="5" step="0.1" />
+              <input type="number" id="wallHeightNum" min="0.5" max="5" step="0.1" />
+            </div>
+          </label>
+          <label class="field">
+            <span>壁の厚み（m）</span>
+            <div class="row">
+              <input type="range" id="wallThickness" min="0.02" max="0.3" step="0.01" />
+              <input type="number" id="wallThicknessNum" min="0.02" max="0.3" step="0.01" />
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <!-- 45度コーナーパネル -->
+      <section class="panel">
+        <h2 class="panel__title">③ 45°コーナーパネル <span class="chev">▾</span></h2>
+        <div class="panel__body">
+          <p class="hint">角を斜め45度にカットするパネルを設置します。</p>
+          <div class="wall-grid" id="cornerGrid">
+            <label class="toggle"><input type="checkbox" data-corner="backLeft"> 奥左コーナー</label>
+            <label class="toggle"><input type="checkbox" data-corner="backRight"> 奥右コーナー</label>
+            <label class="toggle"><input type="checkbox" data-corner="frontLeft"> 手前左コーナー</label>
+            <label class="toggle"><input type="checkbox" data-corner="frontRight"> 手前右コーナー</label>
+          </div>
+          <label class="field">
+            <span>カット幅（各辺・m）</span>
+            <div class="row">
+              <input type="range" id="cornerInset" min="0.3" max="3" step="0.1" />
+              <input type="number" id="cornerInsetNum" min="0.3" max="3" step="0.1" />
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <!-- カラー -->
+      <section class="panel">
+        <h2 class="panel__title">④ カラー指定 <span class="chev">▾</span></h2>
+        <div class="panel__body">
+          <label class="field color-field">
+            <span>壁面カラー</span>
+            <input type="color" id="wallColor" />
+          </label>
+          <label class="field color-field">
+            <span>床面カラー</span>
+            <input type="color" id="floorColor" />
+          </label>
+          <div class="swatches" id="wallSwatches" data-target="wall"></div>
+        </div>
+      </section>
+
+      <!-- 什器 -->
+      <section class="panel" data-open="true">
+        <h2 class="panel__title">⑤ 什器の配置 <span class="chev">▾</span></h2>
+        <div class="panel__body">
+          <p class="hint">クリックで追加 → 3D上でドラッグして自由に配置できます。</p>
+          <div class="catalog" id="catalog"></div>
+        </div>
+      </section>
+
+      <!-- 選択中の什器 -->
+      <section class="panel selected-panel" id="selectedPanel" hidden>
+        <h2 class="panel__title">選択中の什器 <span class="chev">▾</span></h2>
+        <div class="panel__body">
+          <div class="sel-name" id="selName">—</div>
+          <label class="field">
+            <span>位置 X（m）</span>
+            <div class="row">
+              <input type="range" id="selX" step="0.05" />
+              <input type="number" id="selXNum" step="0.05" />
+            </div>
+          </label>
+          <label class="field">
+            <span>位置 Z（m）</span>
+            <div class="row">
+              <input type="range" id="selZ" step="0.05" />
+              <input type="number" id="selZNum" step="0.05" />
+            </div>
+          </label>
+          <label class="field">
+            <span>回転（度）</span>
+            <div class="row">
+              <input type="range" id="selRot" min="0" max="360" step="5" />
+              <input type="number" id="selRotNum" min="0" max="360" step="5" />
+            </div>
+          </label>
+          <label class="field color-field">
+            <span>カラー</span>
+            <input type="color" id="selColor" />
+          </label>
+          <div class="sel-actions">
+            <button class="btn" id="duplicateBtn">複製</button>
+            <button class="btn btn--danger" id="deleteBtn">削除</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="sidebar-foot">
+        <div class="foot-actions">
+          <button class="btn" id="saveBtn" title="設計をJSONで保存">保存</button>
+          <button class="btn" id="loadBtn" title="JSONから読込">読込</button>
+          <button class="btn" id="shotBtn" title="現在のビューを画像保存">画像</button>
+          <button class="btn btn--danger" id="resetBtn" title="初期状態に戻す">リセット</button>
+        </div>
+        <input type="file" id="loadInput" accept="application/json" hidden />
+      </footer>
+    </aside>
+
+    <!-- ===== 3Dビュー ===== -->
+    <main id="viewport">
+      <canvas id="scene"></canvas>
+      <div id="viewToolbar">
+        <button class="vbtn" data-view="persp" title="斜め">斜め</button>
+        <button class="vbtn" data-view="top" title="真上（平面図）">上面</button>
+        <button class="vbtn" data-view="front" title="正面">正面</button>
+        <button class="vbtn" data-view="side" title="側面">側面</button>
+        <span class="vsep"></span>
+        <button class="vbtn" id="gridToggle" title="グリッド表示切替">グリッド</button>
+        <button class="vbtn" id="dimToggle" title="寸法表示切替">寸法</button>
+      </div>
+      <div id="hud">
+        <span id="hudSize">—</span>
+        <span id="hudHint">ドラッグ=回転 / 右ドラッグ=移動 / ホイール=ズーム / 什器クリック=選択</span>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
