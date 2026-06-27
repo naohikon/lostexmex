@@ -27,13 +27,17 @@ from static files. [Three.js](https://threejs.org/) is vendored locally under
 `file://` ではなく HTTP が必要です）。
 
 ```bash
-# 任意の静的サーバでOK（例）
+# 推奨: npm スクリプトで起動（http-server を自動取得し、ブラウザも自動で開きます）
+npm start
+
+# 任意の静的サーバでもOK（例）
 npx http-server . -p 8080
-# または
+# または Python
 python3 -m http.server 8080
 ```
 
-ブラウザで `http://localhost:8080/` を開きます。
+`npm start` はポート 8080 で起動し、自動的にブラウザで開きます。
+手動で開く場合は `http://localhost:8080/` にアクセスしてください。
 
 ### 操作 / Controls
 
